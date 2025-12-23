@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Teacher Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<h2>Teacher Dashboard</h2>
+
+<h3>Add Student</h3>
+<input id="stdid" placeholder="Student ID">
+<input id="name" placeholder="Name">
+<input id="gender" placeholder="Gender">
+<input id="dept" placeholder="Department">
+<input id="att" placeholder="Attendance">
+<input id="sem" placeholder="Semester">
+<input id="cgpa" placeholder="CGPA">
+
+<input id="s1" placeholder="Sub1">
+<input id="s2" placeholder="Sub2">
+<input id="s3" placeholder="Sub3">
+<input id="s4" placeholder="Sub4">
+<input id="s5" placeholder="Sub5">
+<input id="s6" placeholder="Sub6">
+<input id="s7" placeholder="Sub7">
+<input id="s8" placeholder="Sub8">
+
+<input id="grade" placeholder="Grade">
+<input id="talent" placeholder="Talent">
+<input id="arrear" placeholder="Arrear">
+
+<br><br>
+<button type="button" onclick="addStudent()">Add Student</button>
+
+<hr>
+
+<h3>Search Student</h3>
+<input id="searchId" placeholder="Student ID">
+<button type="button" onclick="searchStudent()">Search</button>
+
+<hr>
+
+<h3>Student Dashboard (Subject-wise)</h3>
+<div id="studentInfo">No student selected</div>
+<canvas id="studentChart"></canvas>
+
+<hr>
+
+<h3>Department-wise Dashboard</h3>
+<canvas id="deptChart"></canvas>
+
+<script>
+alert("JS LOADED SUCCESSFULLY"); // 🔴 YOU MUST SEE THIS
+
+let students = [];
+let studentChart = null;
+let deptChart = null;
+
+const studentChartEl = document.getElementById("studentChart");
+const deptChartEl = document.getElementById("deptChart");
+
+/* Load all students */
+fetch("http://localhost:5001/api/students")
+  .then(res => res.json())
+  .then(data => {
+    students = data;
+    loadDeptChart(data);
+  });
+
+function addStudent() {
+  alert("ADD STUDENT CLICKED"); // 🔴 YOU MUST SEE THIS
+
+  const data = {
+    stdid: document.getElementById("stdid").value.trim().toUpperCase(),
+    name: document.getElementById("name").value.trim(),
+    gender: document.getElementById("gender").value.trim(),
+    department: document.getElementById("dept").value.trim(),
+    attendance: document.getElementById("att").value.trim(),
+    sem: document.getElementById("sem").value.trim(),
+    cgpa: document.getElementById("cgpa").value.trim(),
+    sub1: document.getElementById("s1").value.trim(),
+    sub2: document.getElementById("s2").value.trim(),
+    sub3: document.getElementById("s3").value.trim(),
+    sub4: document.getElementById("s4").value.trim(),
+    sub5: document.getElementById("s5").value.trim(),
+    sub6: document.getElementById("s6").value.trim(),
+    sub7: document.getElementById("s7").value.trim(),
+    sub8: document.getElementById("s8").value.trim(),
+    grade: document.getElementById("grade").value.trim(),
+    talent: document.getElementById("talent").value.trim(),
+    arrear: document.getElementById("arrear").value.trim()
+  };
+
+  for (let k in data) {
+    if (data[k] === "") {
+      alert("Please fill all the fields");
+      return;
+    }
+  }
+
+  fetch("http://localhost:5001/api/students", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  })
+  .then(res => {
+    if (!res.ok) return res.text().then(m => { throw new Error(m); });
+    return res.text();
+  })
+  .then(msg => {
+    alert(msg); // Student Added / Student ID should be unique
+    location.reload();
+  })
+  .catch(err => alert(err.message));
+}
+
+function searchStudent() {
+  const id = document.getElementById("searchId").value.trim().toUpperCase();
+  const s = students.find(st => st.stdid === id);
+
+  if (!s) {
+    studentInfo.innerHTML = "Student not found";
+    return;
+  }
+
+  studentInfo.innerHTML = `
+    <b>Name:</b> ${s.name}<br>
+    <b>Department:</b> ${s.department}<br>
+    <b>Attendance:</b> ${s.attendance}%<br>
+    <b>CGPA:</b> ${s.cgpa}
+  `;
+
+  if (studentChart) studentChart.destroy();
+
+  studentChart = new Chart(studentChartEl, {
+    type: "bar",
+    data: {
+      labels: ["Sub1","Sub2","Sub3","Sub4","Sub5","Sub6","Sub7","Sub8"],
+      datasets: [{
+        label: "Marks",
+        data: [s.sub1,s.sub2,s.sub3,s.sub4,s.sub5,s.sub6,s.sub7,s.sub8]
+      }]
+    }
+  });
+}
+
+function loadDeptChart(data) {
+  const map = {};
+  data.forEach(s => {
+    map[s.department] = map[s.department] || { t:0, c:0 };
+    map[s.department].t += Number(s.cgpa);
+    map[s.department].c++;
+  });
+
+  const labels = Object.keys(map);
+  const avg = labels.map(d => (map[d].t / map[d].c).toFixed(2));
+
+  deptChart = new Chart(deptChartEl, {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [{ label: "Avg CGPA", data: avg }]
+    }
+  });
+}
+</script>
+
+</body>
+</html>

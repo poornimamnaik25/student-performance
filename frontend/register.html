@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h2>Register</h2>
+
+<select id="role">
+  <option value="student">Student</option>
+  <option value="teacher">Teacher</option>
+</select><br><br>
+
+<input id="username" placeholder="Username"><br>
+<input id="password" type="password" placeholder="Password"><br>
+<input id="confirm" type="password" placeholder="Confirm Password"><br><br>
+
+<button onclick="register()">Register</button><br><br>
+<a href="login.html">Already registered? Login</a>
+
+<script>
+function register() {
+  if (password.value !== confirm.value) {
+    alert("Passwords do not match"); return;
+  }
+
+  fetch("http://localhost:5001/api/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      username: username.value,
+      password: password.value,
+      role: role.value
+    })
+  })
+  .then(res => {
+    if (!res.ok) throw "";
+    alert("Registered successfully");
+    location.href = "login.html";
+  })
+  .catch(() => alert("User already exists"));
+}
+</script>
+</body>
+</html>

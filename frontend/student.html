@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<body>
+<button onclick="logout()">Logout</button>
+<h2>Student Dashboard</h2>
+<div id="data"></div>
+
+<script>
+const id = new URLSearchParams(location.search).get("stdid");
+
+fetch("http://localhost:5001/api/students/" + id)
+  .then(res => res.json())
+  .then(s => {
+    data.innerHTML = `
+      Name: ${s.name}<br>
+      Department: ${s.department}<br>
+      Attendance: ${s.attendance}<br>
+      CGPA: ${s.cgpa}
+    `;
+  });
+
+function logout() {
+  location.href = "login.html";
+}
+</script>
+</body>
+</html>
