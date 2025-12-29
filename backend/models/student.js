@@ -1,7 +1,11 @@
 const mongoose = require("mongoose");
 
 const studentSchema = new mongoose.Schema({
-  stdid: { type: String, required: true, unique: true },
+  stdid: {
+    type: String,
+    unique: true,   // 🔴 prevents duplicate stdid
+    required: true
+  },
   name: String,
   gender: String,
   department: String,

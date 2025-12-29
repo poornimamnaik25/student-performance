@@ -1,148 +1,439 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Teacher Dashboard</title>
+  <title>Dashboard</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+  
+  <style>
+    :root{--bg1:#0b1220;--panel:#071022;--muted:#93a0b4;--accent:#6d28d9}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Arial;background:linear-gradient(180deg,var(--bg1),#071024);color:#e6eef8;padding:28px}
+    .hidden{display:none}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    header h1{margin:0;font-size:18px}
+    header button{background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit;padding:8px 12px;border-radius:8px;cursor:pointer}
+
+    main{display:grid;grid-template-columns:360px 1fr;gap:20px}
+    .panel{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:16px;border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+
+    .panel input,.panel select{width:100%;padding:10px;margin-top:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .panel button{margin-top:12px;padding:10px;border-radius:8px;border:none;background:linear-gradient(90deg,var(--accent),#4f46e5);color:white;cursor:pointer}
+
+    .chartBox{height:320px;border-radius:8px;padding:8px;background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent)}
+
+    .structured-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+    .structured-table th,.structured-table td{border-bottom:1px solid rgba(255,255,255,0.04);padding:8px;text-align:center}
+    .structured-table thead th{position:sticky;top:0;background:rgba(255,255,255,0.02)}
+
+    #studentInfo{background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent);padding:12px;border-radius:8px}
+
+    @media(max-width:980px){main{grid-template-columns:1fr;}}
+  </style>
 <body>
 
-<h2>Teacher Dashboard</h2>
+<button onclick="logout()" style="float:right;">Logout</button>
+<h2 id="welcome"></h2>
 
-<h3>Add Student</h3>
-<input id="stdid" placeholder="Student ID">
-<input id="name" placeholder="Name">
-<input id="gender" placeholder="Gender">
-<input id="dept" placeholder="Department">
-<input id="att" placeholder="Attendance">
-<input id="sem" placeholder="Semester">
-<input id="cgpa" placeholder="CGPA">
+<!-- ================= TEACHER SECTION ================= -->
+<div id="teacherSection" class="hidden">
 
-<input id="s1" placeholder="Sub1">
-<input id="s2" placeholder="Sub2">
-<input id="s3" placeholder="Sub3">
-<input id="s4" placeholder="Sub4">
-<input id="s5" placeholder="Sub5">
-<input id="s6" placeholder="Sub6">
-<input id="s7" placeholder="Sub7">
-<input id="s8" placeholder="Sub8">
+  <h3>Add Student</h3>
+  <input id="stdid" placeholder="Student ID">
+  <input id="name" placeholder="Name">
+  <select id="gender">
+  <option value="">Select Gender</option>
+  <option value="Male">Male</option>
+  <option value="Female">Female</option>
+  <option value="Other">Other</option>
+</select>
 
-<input id="grade" placeholder="Grade">
-<input id="talent" placeholder="Talent">
-<input id="arrear" placeholder="Arrear">
+  <select id="dept">
+  <option value="">Select Department</option>
+  <option value="CSE">CSE</option>
+  <option value="AIML">AIML</option>
+  <option value="ECE">ECE</option>
+  <option value="EEE">EEE</option>
+  <option value="MECH">MECH</option>
+  <option value="CIVIL">CIVIL</option>
+</select>
 
-<br><br>
-<button type="button" onclick="addStudent()">Add Student</button>
+
+  <input id="attendance" placeholder="Attendance">
+  <select id="sem">
+  <option value="">Select Semester</option>
+  <option value="1">1</option>
+  <option value="2">2</option>
+  <option value="3">3</option>
+  <option value="4">4</option>
+  <option value="5">5</option>
+  <option value="6">6</option>
+  <option value="7">7</option>
+  <option value="8">8</option>
+</select>
+  <input id="cgpa" placeholder="CGPA"><br><br>
+
+  <input id="s1" placeholder="Sub1">
+  <input id="s2" placeholder="Sub2">
+  <input id="s3" placeholder="Sub3">
+  <input id="s4" placeholder="Sub4">
+  <input id="s5" placeholder="Sub5">
+  <input id="s6" placeholder="Sub6">
+  <input id="s7" placeholder="Sub7">
+  <input id="s8" placeholder="Sub8"><br><br>
+
+  
+
+  <input id="talent" placeholder="Talent">
+  <input id="arrear" placeholder="Arrear"><br><br>
+
+  <button onclick="addStudent()">Add Student</button>
+
+
+  <h3>Department-wise Average CGPA</h3>
+  <div class="chartBox">
+    <canvas id="deptChart"></canvas>
+  </div>
+
+  <hr>
+
+  <h3>Students With / Without Arrear</h3>
+  <div class="chartBox">
+    <canvas id="arrearPie"></canvas>
+  </div>
+
+</div>
+<hr>
+
+
+
+<div id="searchSection">
+  <h3>Search Student</h3>
+  <input id="searchId" placeholder="Student ID">
+  <button onclick="searchStudent()">Search</button>
+</div>
+
+<div id="studentResult" class="hidden">
+  <h3>Student Dashboard</h3>
+  <div id="teacherStudentInfo"></div>
+  <div class="chartBox">
+
+    <canvas id="teacherStudentChart"></canvas>
+  </div>
+</div>
 
 <hr>
 
-<h3>Search Student</h3>
-<input id="searchId" placeholder="Student ID">
-<button type="button" onclick="searchStudent()">Search</button>
+<div id="teacherTableSection" class="hidden">
+  <h3>All Students Data</h3>
 
-<hr>
+  <button onclick="loadAllStudents()">Load Student Table</button>
+  <button onclick="downloadTableCSV()">Download CSV</button>
+  <button onclick="downloadTablePDF()">Download PDF</button>
+  <div style="overflow-x:auto">
+    <table id="studentTable" class="structured-table">
+  <thead>
+    <tr>
+      <th>StdID</th>
+      <th>Name</th>
+      <th>Gender</th>
+      <th>Dept</th>
+      <th>Attendance</th>
+      <th>Sem</th>
+      <th>CGPA</th>
+      <th>S1</th>
+      <th>S2</th>
+      <th>S3</th>
+      <th>S4</th>
+      <th>S5</th>
+      <th>S6</th>
+      <th>S7</th>
+      <th>S8</th>
+      <th>Grade</th>
+      <th>Talent</th>
+      <th>Arrear</th>
+    </tr>
+  </thead>
 
-<h3>Student Dashboard (Subject-wise)</h3>
-<div id="studentInfo">No student selected</div>
-<canvas id="studentChart"></canvas>
+  <!-- 🔴 THIS WAS MISSING -->
+  <tbody></tbody>
+</table>
+  </div>
+</div>
 
-<hr>
 
-<h3>Department-wise Dashboard</h3>
-<canvas id="deptChart"></canvas>
+ <div id="studentOnlySection" class="hidden">
+  <h3>My Dashboard</h3>
+
+  <!-- ✅ STUDENT INFO FIRST -->
+  <div id="studentInfo" style="margin-bottom:15px;"></div>
+
+  <!-- ✅ DOWNLOAD BUTTON AFTER INFO -->
+  <button onclick="downloadProfile()">⬇️ Download My Profile</button>
+
+  <!-- ✅ CHART BELOW -->
+  <h3>My Performance</h3>
+  <div class="chartBox">
+    <canvas id="studentChart"></canvas>
+  </div>
+</div>
 
 <script>
-alert("JS LOADED SUCCESSFULLY"); // 🔴 YOU MUST SEE THIS
+/* ================= DOM BINDING ================= */
+const stdid = document.getElementById("stdid");
+const name = document.getElementById("name");
+const gender = document.getElementById("gender");
+const dept = document.getElementById("dept");
+const attendance = document.getElementById("attendance");
+const sem = document.getElementById("sem");
+const cgpa = document.getElementById("cgpa");
 
-let students = [];
+const s1 = document.getElementById("s1");
+const s2 = document.getElementById("s2");
+const s3 = document.getElementById("s3");
+const s4 = document.getElementById("s4");
+const s5 = document.getElementById("s5");
+const s6 = document.getElementById("s6");
+const s7 = document.getElementById("s7");
+const s8 = document.getElementById("s8");
+
+const grade = document.getElementById("grade");
+const talent = document.getElementById("talent");
+
+const searchId = document.getElementById("searchId");
+const studentResult = document.getElementById("studentResult");
+const studentInfo = document.getElementById("studentInfo");
+
+/* ================= LOGIN CHECK ================= */
+const user = JSON.parse(localStorage.getItem("user"));
+if (!user) window.location.href = "login.html";
+
+document.getElementById("welcome").innerText =
+  "Welcome " + user.role.toUpperCase() + " : " + user.username;
+
 let studentChart = null;
 let deptChart = null;
+let arrearPie = null;
 
-const studentChartEl = document.getElementById("studentChart");
-const deptChartEl = document.getElementById("deptChart");
+/* ================= ROLE SETUP ================= */
+if (user.role === "teacher") {
+  document.getElementById("teacherSection").classList.remove("hidden");
+  document.getElementById("teacherTableSection").classList.remove("hidden");
+  loadTeacherCharts();
+}
 
-/* Load all students */
-fetch("http://localhost:5001/api/students")
-  .then(res => res.json())
-  .then(data => {
-    students = data;
-    loadDeptChart(data);
-  });
+if (user.role === "student") {
+  document.getElementById("studentOnlySection").classList.remove("hidden");
+  document.getElementById("searchSection").classList.add("hidden");
+  document.getElementById("teacherTableSection").classList.add("hidden");
+  document.getElementById("studentResult").classList.add("hidden"); // ✅ ADD
+  loadStudent(user.username.toUpperCase());
+}
 
-function addStudent() {
-  alert("ADD STUDENT CLICKED"); // 🔴 YOU MUST SEE THIS
 
-  const data = {
-    stdid: document.getElementById("stdid").value.trim().toUpperCase(),
-    name: document.getElementById("name").value.trim(),
-    gender: document.getElementById("gender").value.trim(),
-    department: document.getElementById("dept").value.trim(),
-    attendance: document.getElementById("att").value.trim(),
-    sem: document.getElementById("sem").value.trim(),
-    cgpa: document.getElementById("cgpa").value.trim(),
-    sub1: document.getElementById("s1").value.trim(),
-    sub2: document.getElementById("s2").value.trim(),
-    sub3: document.getElementById("s3").value.trim(),
-    sub4: document.getElementById("s4").value.trim(),
-    sub5: document.getElementById("s5").value.trim(),
-    sub6: document.getElementById("s6").value.trim(),
-    sub7: document.getElementById("s7").value.trim(),
-    sub8: document.getElementById("s8").value.trim(),
-    grade: document.getElementById("grade").value.trim(),
-    talent: document.getElementById("talent").value.trim(),
-    arrear: document.getElementById("arrear").value.trim()
-  };
 
-  for (let k in data) {
-    if (data[k] === "") {
-      alert("Please fill all the fields");
-      return;
-    }
+/* ================= LOAD STUDENT ================= */
+function loadStudent(id) {
+  fetch("http://localhost:5001/api/students/" + id)
+    .then(res => res.json())
+    .then(s => {
+      if (!s) {
+        alert("Student not found");
+        return;
+      }
+
+      if (user.role === "teacher") {
+  studentResult.classList.remove("hidden");
+}
+
+
+     const infoBox =
+  user.role === "student"
+    ? document.getElementById("studentInfo")
+    : document.getElementById("teacherStudentInfo");
+
+if (!infoBox) return;
+
+infoBox.innerHTML = `
+  <b>Student ID:</b> ${s.stdid}<br>
+  <b>Name:</b> ${s.name}<br>
+  <b>Department:</b> ${s.department}<br>
+  <b>CGPA:</b> ${s.cgpa}<br>
+  <b>Attendance:</b> ${s.attendance}<br>
+  <b>Semester:</b> ${s.sem}<br>
+  <b>Arrear:</b> ${s.arrear}<br>
+`;
+
+  const marks = [
+        s.sub1,s.sub2,s.sub3,s.sub4,
+        s.sub5,s.sub6,s.sub7,s.sub8
+      ].map(Number);
+
+      const canvasId =
+        user.role === "teacher" ? "teacherStudentChart" : "studentChart";
+
+      const ctx = document.getElementById(canvasId).getContext("2d");
+
+      if (studentChart) studentChart.destroy();
+
+      studentChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Sub1","Sub2","Sub3","Sub4","Sub5","Sub6","Sub7","Sub8"],
+          datasets: [{
+            label: "Subject Marks",
+            data: marks,
+            backgroundColor: "steelblue"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false
+        }
+      });
+    })
+    .catch(() => alert("Error loading student"));
+}
+
+/* ================= SEARCH ================= */
+function searchStudent() {
+  if (!searchId.value.trim()) {
+    showMsg("Please enter Student ID");
+    return;
   }
+
+  loadStudent(searchId.value.trim().toUpperCase());
+}
+
+function calculateGrade(marks) {
+  const avg =
+    marks.reduce((sum, m) => sum + Number(m), 0) / marks.length;
+
+  if (avg >= 85) return "A";
+  if (avg >= 70) return "B";
+  if (avg >= 50) return "C";
+  return "F";
+}
+
+/* ================= ADD STUDENT ================= */
+function addStudent() {
+  // ✅ STRICT VALIDATION: ALL FIELDS REQUIRED
+if (
+  !stdid.value.trim() ||
+  !name.value.trim() ||
+  !gender.value ||
+  !dept.value ||
+  !attendance.value ||
+  !sem.value ||
+  !cgpa.value ||
+  !s1.value || !s2.value || !s3.value || !s4.value ||
+  !s5.value || !s6.value || !s7.value || !s8.value ||
+  !talent.value
+) {
+  alert("Please fill ALL fields before submitting");
+  return;
+}
+
+
+  // ✅ convert marks to numbers safely
+ // Marks must be 0–100
+const marks = [
+  Number(s1.value), Number(s2.value), Number(s3.value), Number(s4.value),
+  Number(s5.value), Number(s6.value), Number(s7.value), Number(s8.value)
+];
+
+if (marks.some(m => m < 0 || m > 100)) {
+  alert("Marks must be between 0 and 100");
+  return;
+}
+
+// Attendance 0–100
+if (attendance.value < 0 || attendance.value > 100) {
+  alert("Attendance must be between 0 and 100");
+  return;
+}
+
+// CGPA 0–10
+if (cgpa.value < 0 || cgpa.value > 10) {
+  alert("CGPA must be between 0 and 10");
+  return;
+}
+
+
+  const arrear = marks.some(m => m < 40) ? 1 : 0;
+  const autoGrade = calculateGrade(marks);
 
   fetch("http://localhost:5001/api/students", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data)
+    body: JSON.stringify({
+      stdid: stdid.value.trim().toUpperCase(),
+      name: name.value,
+      gender: gender.value,
+      department: dept.value,
+      attendance: attendance.value,
+      sem: sem.value,
+      cgpa: cgpa.value,
+      sub1: marks[0],
+      sub2: marks[1],
+      sub3: marks[2],
+      sub4: marks[3],
+      sub5: marks[4],
+      sub6: marks[5],
+      sub7: marks[6],
+      sub8: marks[7],
+      grade: autoGrade,
+      talent: talent.value,
+      arrear
+    })
   })
   .then(res => {
-    if (!res.ok) return res.text().then(m => { throw new Error(m); });
+    if (!res.ok) {
+      return res.text().then(msg => { throw new Error(msg); });
+    }
     return res.text();
   })
   .then(msg => {
-    alert(msg); // Student Added / Student ID should be unique
-    location.reload();
+    alert(msg);              // ✅ success OR duplicate message
+    loadTeacherCharts();
+    clearAddStudentForm();
   })
-  .catch(err => alert(err.message));
+  .catch(err => {
+    alert(err.message);      // ✅ shows backend error clearly
+  });
+}
+function clearAddStudentForm() {
+  stdid.value = "";
+  name.value = "";
+  gender.value = "";
+  dept.value = "";
+  attendance.value = "";
+  sem.value = "";
+  cgpa.value = "";
+
+  s1.value = "";
+  s2.value = "";
+  s3.value = "";
+  s4.value = "";
+  s5.value = "";
+  s6.value = "";
+  s7.value = "";
+  s8.value = "";
+  arrear.value = "";
+  talent.value = "";
 }
 
-function searchStudent() {
-  const id = document.getElementById("searchId").value.trim().toUpperCase();
-  const s = students.find(st => st.stdid === id);
 
-  if (!s) {
-    studentInfo.innerHTML = "Student not found";
-    return;
-  }
-
-  studentInfo.innerHTML = `
-    <b>Name:</b> ${s.name}<br>
-    <b>Department:</b> ${s.department}<br>
-    <b>Attendance:</b> ${s.attendance}%<br>
-    <b>CGPA:</b> ${s.cgpa}
-  `;
-
-  if (studentChart) studentChart.destroy();
-
-  studentChart = new Chart(studentChartEl, {
-    type: "bar",
-    data: {
-      labels: ["Sub1","Sub2","Sub3","Sub4","Sub5","Sub6","Sub7","Sub8"],
-      datasets: [{
-        label: "Marks",
-        data: [s.sub1,s.sub2,s.sub3,s.sub4,s.sub5,s.sub6,s.sub7,s.sub8]
-      }]
-    }
-  });
+/* ================= TEACHER CHARTS ================= */
+function loadTeacherCharts() {
+  fetch("http://localhost:5001/api/students")
+    .then(res => res.json())
+    .then(data => {
+      loadDeptChart(data);
+      loadArrearPie(data);
+    });
 }
 
 function loadDeptChart(data) {
@@ -153,18 +444,197 @@ function loadDeptChart(data) {
     map[s.department].c++;
   });
 
-  const labels = Object.keys(map);
-  const avg = labels.map(d => (map[d].t / map[d].c).toFixed(2));
+  if (deptChart) deptChart.destroy();
 
-  deptChart = new Chart(deptChartEl, {
-    type: "bar",
-    data: {
-      labels,
-      datasets: [{ label: "Avg CGPA", data: avg }]
+  deptChart = new Chart(
+    document.getElementById("deptChart").getContext("2d"),
+    {
+      type: "bar",
+      data: {
+        labels: Object.keys(map),
+        datasets: [{
+          label: "Average CGPA",
+          data: Object.values(map).map(v => (v.t/v.c).toFixed(2)),
+          backgroundColor: "#4CAF50"
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    }
+  );
+}
+
+function loadArrearPie(data) {
+  let withA = 0, withoutA = 0;
+  data.forEach(s => Number(s.arrear) > 0 ? withA++ : withoutA++);
+
+  if (arrearPie) arrearPie.destroy();
+
+  arrearPie = new Chart(
+    document.getElementById("arrearPie").getContext("2d"),
+    {
+      type: "pie",
+      data: {
+        labels: ["With Arrear", "Without Arrear"],
+        datasets: [{
+          data: [withA, withoutA],
+          backgroundColor: ["#e74c3c", "#2ecc71"]
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    }
+  );
+}
+
+/* ================= TABLE ================= */
+function loadAllStudents() {
+  fetch("http://localhost:5001/api/students")
+    .then(res => res.json())
+    .then(data => {
+      const tbody = document.querySelector("#studentTable tbody");
+      tbody.innerHTML = "";
+
+      data.forEach(s => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${s.stdid}</td><td>${s.name}</td><td>${s.gender}</td>
+          <td>${s.department}</td><td>${s.attendance}</td>
+          <td>${s.sem}</td><td>${s.cgpa}</td>
+          <td>${s.sub1}</td><td>${s.sub2}</td><td>${s.sub3}</td>
+          <td>${s.sub4}</td><td>${s.sub5}</td><td>${s.sub6}</td>
+          <td>${s.sub7}</td><td>${s.sub8}</td>
+          <td>${s.grade}</td><td>${s.talent}</td><td>${s.arrear}</td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      loadTeacherCharts();
+    });
+}
+
+/* ================= DOWNLOAD TABLE ================= */
+function downloadTableCSV() {
+  const tbody = document.querySelector('#studentTable tbody');
+  const rows = tbody.querySelectorAll('tr');
+  if (!rows.length) { alert('No table data. Click "Load Student Table" first.'); return; }
+
+  const headers = Array.from(document.querySelectorAll('#studentTable thead th')).map(th => th.innerText.trim());
+  const data = Array.from(rows).map(tr => Array.from(tr.children).map(td => td.innerText.replace(/\n/g, ' ').trim()));
+
+  const csv = [headers.join(',')].concat(data.map(r => r.map(cell => '"' + cell.replace(/"/g, '""') + '"').join(','))).join('\n');
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'students.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+function downloadTablePDF() {
+  const tbody = document.querySelector('#studentTable tbody');
+  const rows = tbody.querySelectorAll('tr');
+  if (!rows.length) { alert('No table data. Click "Load Student Table" first.'); return; }
+
+  const headers = Array.from(document.querySelectorAll('#studentTable thead th')).map(th => th.innerText.trim());
+  const data = Array.from(rows).map(tr => Array.from(tr.children).map(td => td.innerText.replace(/\n/g, ' ').trim()));
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('p','pt','a4');
+
+  // Print only generation date above the table
+  const now = new Date();
+  const dateStr = now.toLocaleString();
+  doc.setFontSize(10);
+  doc.text(`Generated: ${dateStr}`, 40, 40);
+
+  // use autoTable plugin to render the table starting below the date
+  doc.autoTable({ head: [headers], body: data, startY: 60, styles: { fontSize: 8, cellPadding: 4 } });
+  doc.save('students.pdf');
+}
+
+/* ================= LOGOUT ================= */
+function logout() {
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+
+function downloadProfile() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF("p", "mm", "a4");
+
+  let y = 15;
+
+  // ===== TITLE =====
+  doc.setFontSize(16);
+  doc.setFont("helvetica", "bold");
+  doc.text("STUDENT PROFILE", 105, y, { align: "center" });
+
+  y += 10;
+  doc.setLineWidth(0.5);
+  doc.line(10, y, 200, y);
+
+  y += 8;
+
+  // ===== STUDENT INFO =====
+  doc.setFontSize(11);
+  doc.setFont("helvetica", "normal");
+
+  const infoLines = document.getElementById("studentInfo").innerText.split("\n");
+
+  infoLines.forEach(line => {
+    if (line.trim()) {
+      doc.text(line, 15, y);
+      y += 7;
     }
   });
+
+  y += 5;
+  doc.line(10, y, 200, y);
+  y += 8;
+
+  // ===== CHART =====
+  doc.setFontSize(13);
+  doc.setFont("helvetica", "bold");
+  doc.text("PERFORMANCE CHART", 105, y, { align: "center" });
+
+  y += 6;
+
+  const canvas = document.getElementById("studentChart");
+
+  if (canvas) {
+    const imgData = canvas.toDataURL("image/png", 1.0);
+    doc.addImage(imgData, "PNG", 20, y, 170, 80);
+  }
+
+  // ===== SAVE =====
+  doc.save(user.username + "_Student_Profile.pdf");
 }
+let msgTimeout = null;
+
+function showMsg(text, type = "error") {
+  const box = document.getElementById("msgBox");
+
+  if (msgTimeout) clearTimeout(msgTimeout);
+
+  box.innerText = text;
+  box.style.display = "block";
+
+  if (type === "success") {
+    box.style.backgroundColor = "#d4edda";
+    box.style.color = "#155724";
+    box.style.border = "1px solid #c3e6cb";
+  } else {
+    box.style.backgroundColor = "#f8d7da";
+    box.style.color = "#721c24";
+    box.style.border = "1px solid #f5c6cb";
+  }
+
+  msgTimeout = setTimeout(() => {
+    box.style.display = "none";
+  }, 3000);
+}
+
+
 </script>
+
 
 </body>
 </html>

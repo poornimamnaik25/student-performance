@@ -1,127 +1,147 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <title>Login</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f2f2f2;
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Login | Student Performance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root{--bg1:#0f172a;--bg2:#1e293b;--accent:#6d28d9;--muted:#9ca3af}
+      *{box-sizing:border-box}
+      body{margin:0;font-family:Inter,system-ui,Arial;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(1200px 600px at 10% 10%, rgba(109,40,217,0.08), transparent),linear-gradient(180deg,var(--bg1),var(--bg2));color:#e6eef8}
+
+      .container{width:100%;max-width:980px;padding:28px;display:grid;grid-template-columns:1fr 440px;gap:28px}
+      .promo{padding:40px;border-radius:16px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);backdrop-filter: blur(6px)}
+      .promo h1{margin:0 0 12px;font-size:28px}
+      .promo p{margin:0;color:var(--muted)}
+
+      .card{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));padding:26px;border-radius:14px;box-shadow: 0 12px 40px rgba(2,6,23,0.6)}
+      .brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+      .logo{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#4f46e5);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+      h2{margin:0;font-size:20px}
+      .desc{color:var(--muted);font-size:13px}
+
+      label{display:block;color:var(--muted);font-size:13px;margin-top:10px}
+      select,input{width:100%;padding:12px 14px;margin-top:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04);color:inherit}
+      input::placeholder{color:rgba(230,238,248,0.45)}
+
+      .btn{width:100%;margin-top:16px;padding:12px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent),#4f46e5);color:white;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+      .btn[disabled]{opacity:0.7;cursor:default}
+
+      .msg{margin-top:12px;padding:10px;border-radius:8px;display:none;font-size:13px}
+      .msg.error{background:#fdecea;color:#7a1f1f;border:1px solid rgba(255,0,0,0.08)}
+      .msg.success{background:#eef7f2;color:#114b2b;border:1px solid rgba(0,255,0,0.06)}
+
+      .muted{color:var(--muted);font-size:13px;margin-top:12px;text-align:center}
+      .muted a{color:#c4b5fd;text-decoration:none;font-weight:600}
+
+      .spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,0.25);border-top-color:white;animation:spin .8s linear infinite;display:inline-block}
+      @keyframes spin{to{transform:rotate(360deg)}}
+
+      @media (max-width:880px){.container{grid-template-columns:1fr;}.promo{order:2}}
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <section class="promo">
+        <h1>Student Performance System</h1>
+        <p>Secure access for students and teachers — view and manage student records, attendance, and performance metrics.</p>
+        <div style="height:18px"></div>
+        <p style="color:var(--muted);font-size:13px">Tip: Student usernames are case-insensitive; the login will uppercase student usernames automatically.</p>
+      </section>
+
+      <aside class="card" aria-labelledby="loginHeading">
+        <div class="brand">
+          <div class="logo">SP</div>
+          <div>
+            <h2 id="loginHeading">Welcome back</h2>
+            <div class="desc">Sign in to continue</div>
+          </div>
+        </div>
+
+        <label for="role">Login as</label>
+        <select id="role" aria-label="Role">
+          <option value="student">Student</option>
+          <option value="teacher">Teacher</option>
+        </select>
+
+        <label for="username">Username</label>
+        <input id="username" placeholder="Enter username" autocomplete="off" />
+
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Enter password" autocomplete="new-password" />
+
+        <button id="loginBtn" class="btn" onclick="login()"><span id="btnText">Login</span><span id="btnSpinner" style="display:none" class="spinner"></span></button>
+
+        <div id="msg" class="msg" role="status" aria-live="polite"></div>
+
+        <div class="muted">New user? <a href="register.html" id="registerLink">Create an account</a></div>
+      </aside>
+    </main>
+
+    <script>
+    // Helpers
+    function showMsg(text, type='error'){
+      const m = document.getElementById('msg');
+      m.textContent = text;
+      m.className = 'msg ' + (type==='success' ? 'success':'error');
+      m.style.display = 'block';
+    }
+    function hideMsg(){ const m=document.getElementById('msg'); m.style.display='none'; }
+
+    function setLoading(on){
+      const btn = document.getElementById('loginBtn');
+      const spinner = document.getElementById('btnSpinner');
+      const txt = document.getElementById('btnText');
+      if(on){ btn.setAttribute('disabled',''); spinner.style.display='inline-block'; txt.textContent='Signing in...'; }
+      else { btn.removeAttribute('disabled'); spinner.style.display='none'; txt.textContent='Login'; }
     }
 
-    .container {
-      width: 400px;
-      margin: 80px auto;
-      background: #fff;
-      padding: 20px;
-      border-radius: 6px;
-      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const u = document.getElementById('username');
+      const p = document.getElementById('password');
+      const r = document.getElementById('role');
+      if(u) u.value=''; if(p) p.value=''; if(r) r.value='student';
+      hideMsg();
+    });
+
+    window.addEventListener('beforeunload', ()=>{ const u=document.getElementById('username'); const p=document.getElementById('password'); const r=document.getElementById('role'); if(u)u.value=''; if(p)p.value=''; if(r)r.value='student'; });
+
+    async function login(){
+      hideMsg();
+      const role = document.getElementById('role').value;
+      const username = (document.getElementById('username').value || '').trim();
+      const password = (document.getElementById('password').value || '').trim();
+
+      if(!username || !password){ showMsg('Please fill all fields','error'); return; }
+
+      setLoading(true);
+      try{
+        if(role === 'student'){
+          const res = await fetch('http://localhost:5001/api/auth/login',{ method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username: username.toUpperCase(), password, role: 'student' }) });
+          if(!res.ok){ const txt = await res.text(); throw new Error(txt); }
+          const user = await res.json();
+          localStorage.setItem('user', JSON.stringify(user));
+          document.getElementById('username').value=''; document.getElementById('password').value=''; document.getElementById('role').value='student';
+          showMsg('Signed in — redirecting...','success');
+          setTimeout(()=> window.location.href='teacher.html',600);
+        } else {
+          const res = await fetch('http://localhost:5001/api/teacher/login',{ method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ teacherId: username, password }) });
+          const data = await res.json(); if(!res.ok) throw new Error(data.message || 'Login failed');
+          localStorage.setItem('user', JSON.stringify(data));
+          document.getElementById('username').value=''; document.getElementById('password').value=''; document.getElementById('role').value='student';
+          showMsg('Signed in — redirecting...','success');
+          setTimeout(()=> window.location.href='teacher.html',600);
+        }
+      }catch(err){ showMsg(err.message || 'Login failed','error'); document.getElementById('username').value=''; document.getElementById('password').value=''; document.getElementById('role').value='student'; }
+      finally{ setLoading(false); }
     }
 
-    h2 {
-      text-align: center;
-    }
-
-    .tabs {
-      display: flex;
-      margin-bottom: 20px;
-    }
-
-    .tab {
-      flex: 1;
-      text-align: center;
-      padding: 10px;
-      cursor: pointer;
-      border-bottom: 2px solid #ccc;
-    }
-
-    .tab.active {
-      border-bottom: 2px solid #007bff;
-      font-weight: bold;
-    }
-
-    input {
-      width: 100%;
-      padding: 10px;
-      margin: 10px 0;
-    }
-
-    button {
-      width: 100%;
-      padding: 10px;
-      background: #007bff;
-      color: white;
-      border: none;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #0056b3;
-    }
-  </style>
-</head>
-<body>
-
-<div class="container">
-  <h2>Login</h2>
-
-  <!-- STUDENT / TEACHER TOGGLE -->
-  <div class="tabs">
-    <div class="tab active" onclick="setRole('student')" id="studentTab">Student</div>
-    <div class="tab" onclick="setRole('teacher')" id="teacherTab">Teacher</div>
-  </div>
-
-  <!-- LOGIN FORM -->
-  <input type="text" id="username" placeholder="Username">
-  <input type="password" id="password" placeholder="Password">
-
-  <button onclick="login()">Login</button>
-</div>
-
-<script>
-let role = "student";
-
-function setRole(r) {
-  role = r;
-  document.getElementById("studentTab").classList.remove("active");
-  document.getElementById("teacherTab").classList.remove("active");
-
-  if (r === "student") {
-    document.getElementById("studentTab").classList.add("active");
-  } else {
-    document.getElementById("teacherTab").classList.add("active");
-  }
-}
-
-function login() {
-  const username = document.getElementById("username").value.trim();
-  const password = document.getElementById("password").value.trim();
-
-  if (username === "" || password === "") {
-    alert("Please fill all fields");
-    return;
-  }
-
-  fetch("http://localhost:5001/api/auth/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, password, role })
-  })
-  .then(res => {
-    if (!res.ok) throw new Error("Invalid login");
-    return res.json();
-  })
-  .then(data => {
-    alert("Login successful");
-
-    if (role === "teacher") {
-      window.location.href = "teacher.html";
-    } else {
-      window.location.href = "student.html?stdid=" + username.toUpperCase();
-    }
-  })
-  .catch(() => alert("Invalid username or password"));
-}
-</script>
-
-</body>
+    // Hide register link when teacher selected
+    const roleSelect = document.getElementById('role');
+    const registerLink = document.getElementById('registerLink');
+    roleSelect.addEventListener('change', ()=>{ registerLink.style.display = roleSelect.value === 'teacher' ? 'none' : 'inline'; });
+    if(roleSelect.value === 'teacher') registerLink.style.display = 'none';
+    </script>
+  </body>
 </html>
